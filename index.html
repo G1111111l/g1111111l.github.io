@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="description" content="1ang 的大模型后训练项目与实验笔记。金融推理的在线策略蒸馏、医学问答的偏好对齐与训练评测。">
+<title>1ang · 大模型后训练</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23165345'/%3E%3Cpath d='M6 25L20 33L34 25M6 19L20 27L34 19M6 13L20 21L34 13L20 5Z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--page:#faf9f5;--ink:#1c2c29;--text:#424f4d;--muted:#626e69;--rule:#d9ddd5;--deep:#155d51;--onDeep:#fff;--orange:#b45329;--point:#db7137;--mint:#eaf2ed;--peach:#f8eee4;--paper:#fffefa;--shade:#f2f2ec;--land:#236556;--a1:#e1eee6;--a2:#90b7a4;--b1:#f7dec6;--b2:#e8a372;--serif:Georgia,"Noto Serif SC","Songti SC","STSong","SimSun",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light;scroll-padding-top:86px}
+:root[data-mode=night]{--page:#131d1b;--ink:#f4f3e9;--text:#d5dbd8;--muted:#a6b1ac;--rule:#35433f;--deep:#94d7bf;--onDeep:#132c24;--orange:#ffb380;--point:#ff9859;--mint:#1e322d;--peach:#352922;--paper:#17231f;--shade:#212d29;--land:#8ecab7;--a1:#213f36;--a2:#4c7561;--b1:#412f22;--b2:#704737;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.8 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+::selection{background:#bcdbcd;color:#102d25}
+h1,h2,h3,h4,p,ul,figure,dl,dd{margin:0}
+a,button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;cursor:pointer;padding:0;font:inherit;line-height:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--point);outline-offset:5px}
+svg{display:block;flex-shrink:0}
+.ic{height:19px;width:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.github{stroke:none;fill:currentColor}
+.wrap{width:min(1116px,88%);margin:auto}
+.header{position:sticky;top:0;z-index:7;background:var(--page);border-bottom:1px solid var(--rule)}
+.top{height:74px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:700 28px/1.1 Georgia,serif;display:inline-flex;align-items:center;gap:10px;letter-spacing:-1.5px}
+.brand svg{width:34px;height:36px;color:var(--deep)}
+nav,.tools,.navgroup,.actions,.btn,.textlink,.back,.quick{display:flex;align-items:center}
+nav{gap:36px;font-size:14.5px;color:var(--text);font-weight:500}
+nav a{position:relative}
+nav a:hover,.textlink:hover,.back:hover,footer a:hover{color:var(--deep)}
+nav [aria-current]{color:var(--deep);font-weight:650}
+nav [aria-current]:after{content:"";position:absolute;bottom:-9px;left:0;right:0;height:2px;background:var(--deep)}
+.tools{gap:18px;margin-left:35px;padding-left:22px;border-left:1px solid var(--rule)}
+.iconbtn{width:30px;height:32px;display:grid;place-items:center;border-radius:7px}
+.iconbtn:hover{background:var(--shade);color:var(--deep)}
+#menu{display:none}
+.hero{display:grid;grid-template-columns:53% 47%;align-items:center;padding:42px 0 36px;min-height:374px}
+.overline,.kicker,.en,.note-code,.fig{font:500 12px/1.4 var(--mono);letter-spacing:1.6px}
+.overline{display:flex;align-items:center;gap:12px;color:var(--deep);font-weight:600}
+.overline:before{content:"";width:30px;height:2px;background:var(--deep)}
+h1,h2,h3,.note-title{font-family:var(--serif);font-weight:700}
+.hero h1{font-size:clamp(44px,4.25vw,62px);line-height:1.27;letter-spacing:-2px;margin:17px 0 18px;white-space:nowrap}
+.name{color:var(--deep);font:italic bold 1.15em/1 Georgia,serif;letter-spacing:-.06em;margin-left:.08em}
+.dot{color:var(--point);font-family:Georgia,serif}
+.lead{font-size:16.5px;line-height:1.95;color:var(--text)}
+.lead strong{color:var(--deep);font-weight:600}
+.actions{gap:13px;margin-top:28px}
+.btn{border:1px solid var(--rule);font-size:14px;font-weight:550;letter-spacing:.3px;padding:0 19px;height:44px;gap:10px;border-radius:8px;line-height:1.1;justify-content:center;transition:background .2s,border-color .2s}
+.btn .ic{width:17px;height:17px}
+.btn.primary{color:var(--onDeep);background:var(--deep);border-color:var(--deep)}
+.btn.primary:hover{background:color-mix(in srgb,var(--deep) 86%,var(--ink))}
+.btn:not(.primary):hover{border-color:var(--deep);color:var(--deep)}
+.landscape{width:100%;position:relative;color:var(--land)}
+#surface{width:105%;margin-left:-3.5%;height:auto;overflow:visible}
+#surface .math{font:italic 18px Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}
+.section-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.section-head h2{font-size:27px;line-height:1.35;letter-spacing:.5px}
+.section-head:after{content:"";height:1px;flex:1;background:var(--rule)}
+.en{font-size:11.5px;color:var(--muted);letter-spacing:1.3px;padding-top:5px}
+.section+.section{margin-top:55px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.fin{--tone:var(--deep);--tint:var(--mint);--i1:var(--a1);--i2:var(--a2)}
+.med{--tone:var(--orange);--tint:var(--peach);--i1:var(--b1);--i2:var(--b2)}
+.project{display:flex;flex-direction:column;position:relative;background:var(--tint);border:1px solid color-mix(in srgb,var(--tone) 12%,transparent);border-radius:14px;padding:28px 29px 19px;transition:transform .23s,border-color .23s,box-shadow .23s;isolation:isolate}
+.project:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--tone) 42%,var(--tint));box-shadow:0 12px 22px #132a220a}
+.kicker{font-size:12px;letter-spacing:1px;color:var(--tone);display:flex;align-items:center;gap:10px;font-weight:600}
+.kicker i{height:1px;width:23px;background:currentColor}
+.project h3{font-size:clamp(21px,1.85vw,25px);line-height:1.55;margin:11px 0 8px;letter-spacing:.1px}
+.project p{flex:1;font-size:14.5px;line-height:1.82;color:var(--text);max-width:68%;text-wrap:pretty}
+.art{position:absolute;right:13px;top:25px;width:32%;color:var(--tone);z-index:-1}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:16px;margin-top:21px;border-top:1px solid color-mix(in srgb,var(--tone) 18%,transparent)}
+.stat div{display:flex;align-items:baseline;gap:10px}
+.stat small{font-size:12.5px;color:var(--text)}
+.stat b{font:600 21px/1.4 Georgia,serif;letter-spacing:-.5px;color:var(--tone)}
+.stat b span{font:500 12.5px var(--sans);letter-spacing:0}
+.read{color:var(--tone);font-size:13.5px;font-weight:550;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.read .ic{width:17px;height:17px;transition:transform .2s}
+.project:hover .read .ic{transform:translateX(3px)}
+.notes{margin-top:-7px}.project .kicker{white-space:nowrap}.stat b{white-space:nowrap}
+details{border-bottom:1px solid var(--rule)}
+summary{display:flex;align-items:center;gap:24px;padding:19px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover,.notes details[open] summary{color:var(--deep)}
+.num{font:italic 20px Georgia,serif;color:var(--orange);margin-right:3px}
+.note-title{font-size:18px;flex:1;line-height:1.7;font-weight:600}
+.note-code{color:var(--muted);letter-spacing:0}
+summary .ic{color:var(--deep);transition:transform .2s}
+details[open] summary .ic{transform:rotate(45deg)}
+.note-body{margin:0 0 28px 50px;max-width:890px;color:var(--text);font-size:15px}
+.note-body p+p{margin-top:10px}
+.note-body .read{color:var(--deep);margin-top:14px}
+.note-body strong,.paper strong{color:var(--ink);font-weight:650}
+.options{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.options button{border:1px solid var(--rule);border-radius:6px;padding:6px 12px;font-size:14px;background:var(--paper)}
+.options button[aria-pressed=true]{background:var(--deep);color:var(--onDeep)}
+.callout{margin-top:15px;padding:15px 18px;border-left:3px solid var(--tone,var(--deep));background:var(--tint,var(--mint));font-size:14px}
+.stack{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;padding-top:4px}
+.stack div+div{border-left:1px solid var(--rule);padding-left:36px}
+.stack dt{font-weight:650;font-size:16px;display:flex;gap:12px;align-items:center}
+.stack .ic{color:var(--deep)}
+.stack dd{font-size:14px;color:var(--text);margin-top:9px}
+footer{display:flex;justify-content:space-between;border-top:1px solid var(--rule);margin:65px auto 0;padding:24px 0 32px;align-items:center;font-size:13px;color:var(--muted)}
+footer div{display:flex;gap:24px}
+.textlink,.back{gap:7px}
+.textlink .ic,.back .ic{width:16px;height:16px}
+[hidden]{display:none!important}
+
+/* 项目内页与简历 */
+.paper{max-width:856px;margin:0 auto;padding-top:37px;--tone:var(--deep);--tint:var(--mint)}
+.paper.med{--tone:var(--orange);--tint:var(--peach)}
+.back{width:fit-content;color:var(--muted);font-size:14px;margin:0 0 33px}
+.paper h1{font-size:clamp(28px,4vw,40px);line-height:1.4;margin:12px 0 15px;text-wrap:balance;letter-spacing:-.5px}
+.paper h2{font-size:23px;line-height:1.6;padding:30px 0 10px}
+.paper h3{font-size:17px;margin-bottom:8px}
+.paper p,.paper li{font-size:16px;color:var(--text);line-height:1.95}
+.paper p+p{margin-top:10px}
+.paper ul{padding-left:21px}
+.paper li+li{margin-top:8px}
+.paper li::marker{color:var(--tone)}
+.paper .callout{color:var(--text);padding:19px 24px;margin-top:24px}
+.paper .callout h3{color:var(--tone)}
+.paper .callout p{font-size:15px}
+.paper .sub{font-size:13.5px;line-height:1.75;color:var(--muted);margin-top:13px}
+.table{border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-top:6px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;background:var(--paper)}
+th,td{padding:12px 17px;border-bottom:1px solid var(--rule);font-weight:400}
+thead th{background:var(--shade);color:var(--text);font-size:13px}
+th:first-child{text-align:left}
+tbody td:last-child{color:var(--tone);font-weight:650}
+tbody tr:last-child>*{border-bottom:0}
+.paper .jump{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--rule);margin-top:36px;padding-top:22px}
+.jump .back{margin:0}
+.open-note{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--shade);border-radius:8px;margin:22px 0 5px;gap:8px;font-size:15px}
+.open-note:hover{color:var(--tone)}
+.cvhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cvhead h1{font-family:Georgia,serif;font-weight:600;font-size:42px}
+.cvhead a{font:15px var(--mono);color:var(--deep)}
+.cv h2{border-bottom:1px solid var(--rule);padding-bottom:5px;margin-bottom:10px}
+.cv .btn{margin:22px 0 8px}
+.cv strong{color:var(--deep)}
+.cv .back{margin-bottom:5px}
+.cv p{font-size:15px}
+#home,#fin,#med,#cv{scroll-margin-top:96px}
+@media(max-width:1120px){
+.wrap{width:90%}.hero{min-height:350px}.lead{font-size:15px}.project{padding:23px 22px 18px}.art{width:29%;right:8px;top:32px}.stat div{gap:7px}.stat b{font-size:18px}.stat small{font-size:12px}.project p{max-width:71%;font-size:14px}.project h3{font-size:20px}
+}
+@media(max-width:980px){
+.hero{grid-template-columns:58% 42%;padding:38px 0;min-height:330px}.lead{font-size:14px}.hero h1{font-size:44px}
+.stat div{flex-direction:column-reverse;gap:1px}.stat{margin-top:auto;padding-top:12px}.project p{flex:auto;margin-bottom:18px;max-width:100%}.project h3{font-size:20px;max-width:76%;margin-top:12px}.art{width:20%;top:4px;right:12px}
+.cards{gap:14px}.project{padding:20px}.project .kicker{font-size:11px}.stack{gap:18px}.stack div+div{padding-left:18px}
+nav{gap:24px}
+}
+@media(max-width:790px){
+.cards{grid-template-columns:1fr;gap:18px}.wrap{width:min(90%,650px)}.lead br{display:none}.hero{grid-template-columns:60% 40%;padding:32px 0 38px;min-height:auto}
+.hero h1{font-size:36px;margin:12px 0}.lead{font-size:15px}.section-head h2{font-size:23px}.actions{gap:10px;margin-top:20px}
+.project{padding:26px 24px 17px}.project p{max-width:69%;margin:0}.art{width:27%;right:3%;top:18px}
+.stat div{flex-direction:row;align-items:baseline;gap:9px}.stat{margin-top:18px}.stat b{font-size:20px}.project h3{font-size:22px}
+nav{gap:22px;font-size:14px}.top{height:63px}.brand{font-size:25px}.brand svg{width:29px}.tools{margin-left:20px;padding-left:16px;gap:9px}
+.stack{display:flex;flex-direction:column;gap:22px}.stack div+div{padding:0;border:0}.stack dd{margin-top:3px}.note-title{font-size:17px}.note-code{display:none}.btn{height:41px;padding:0 14px;gap:8px}
+.section+.section{margin-top:42px}summary{gap:13px}.note-body{margin-left:0}
+}
+@media(max-width:650px){
+.wrap{width:88%}.top{height:61px}
+#menu{display:grid}.tools{padding:0;margin:0;border:0;gap:11px}.header nav{position:absolute;top:100%;left:0;right:0;display:none;padding:10px 6% 13px;background:var(--page);border-block:1px solid var(--rule);box-shadow:0 10px 15px #00000006}
+.header nav.open{display:flex;justify-content:space-between}nav [aria-current]:after{bottom:-5px}
+.hero{display:flex;flex-direction:column;align-items:stretch;position:relative;padding:37px 0 22px;gap:3px}
+.hero h1{font-size:clamp(34px,9.7vw,44px);margin:12px 0 16px;letter-spacing:-1px}.overline{font-size:11px}
+.landscape{width:min(100%,350px);margin:10px auto 0}#surface{margin:0;width:100%}
+.lead{line-height:1.82;text-wrap:pretty;font-size:15px}
+.btn{font-size:14px;height:41px;padding:0 16px}
+.en{font-size:10.5px}.section-head{gap:11px;margin-bottom:16px}
+.project{padding:20px 18px 14px}.project p{font-size:14px;max-width:100%;line-height:1.75}.project h3{max-width:100%;font-size:clamp(18px,4.75vw,22px);margin:13px 0 9px}
+.project .art{width:62px;top:1px;right:12px}.project .kicker{font-size:10.75px;letter-spacing:.35px;gap:6px}.project .kicker i{width:15px}
+.stat{margin-top:14px;padding-top:11px}.stat div{flex-direction:column-reverse;gap:0}.stat b{font-size:20px}.stat small{font-size:11.5px}.read{font-size:13px}
+.note-title{font-size:16px;line-height:1.65;text-wrap:balance}.note-body, .paper p,.paper li{font-size:15px}
+footer{margin-top:44px;font-size:12px}footer div{gap:12px}.textlink{gap:5px}
+.paper{padding-top:23px}.paper h1{font-size:26px}.paper h2{font-size:20px;padding-top:26px}
+.paper .back{margin-bottom:23px}.jump .back{margin:0}.jump .read{white-space:normal}.paper .callout{padding:15px 16px}.table{overflow:auto}
+table,thead th{font-size:12px}th,td{padding:10px 6px}.paper .sub{font-size:12.5px}
+th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;font-size:38px}
+}
+@media(max-width:370px){.hero h1{font-size:33px}.project h3{font-size:17px}.btn{padding:0 12px}.art{display:none}.header nav{font-size:13px;gap:10px}.read{gap:2px}.project{padding-inline:13px}.project .kicker{font-size:10px}.stat b{font-size:17px}.brand{gap:6px}footer .toplink{font-size:0}.cvhead a{font-size:13px}table,thead th{font-size:11.5px}th,td{padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+@page{size:A4;margin:17mm}
+:root,:root[data-mode=night]{--ink:#121e1c;--text:#1c2425;--muted:#475651;--rule:#abb7af;--deep:#155d51;--orange:#8d411b;--page:white;--paper:white;--mint:#ebf1ee;--peach:#fff3e8;--shade:#eee;color-scheme:light}
+.header,footer,.back,.btn,.jump,.open-note,.actions{display:none!important}.wrap,.paper{width:100%;max-width:none;margin:0;padding:0}
+.paper h2{font-size:15pt;margin:0 0 5pt;padding-top:12pt;break-after:avoid}
+.paper p,.paper li{font-size:10.8pt;line-height:1.72}.paper p+p{margin-top:4pt}
+.cvhead h1{margin:0;font-size:28pt}.table,.callout,.project,details{break-inside:avoid}a{color:inherit}.landscape{max-width:32%}.paper .jump{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2 9 9 0 1 0 20.8 14.3Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="lines" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M13 3H5v18h14V9zM13 3v6h6M9 13h6m-6 4h5"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><path d="M12 .6a11.67 11.67 0 0 0-3.7 22.74c.58.1.8-.25.8-.56v-2.16c-3.25.72-3.94-1.4-3.94-1.4-.53-1.34-1.29-1.7-1.29-1.7-1.06-.73.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.79 2.74 1.28 3.4.98.11-.76.41-1.28.74-1.58-2.6-.29-5.32-1.3-5.32-5.77 0-1.28.46-2.32 1.21-3.14-.12-.3-.52-1.49.12-3.1 0 0 .99-.32 3.21 1.19a11.14 11.14 0 0 1 5.86 0c2.23-1.5 3.2-1.19 3.2-1.19.65 1.6.25 2.8.13 3.1.76.82 1.2 1.86 1.2 3.14 0 4.48-2.73 5.47-5.33 5.76.43.37.8 1.08.8 2.18v3.2c0 .32.21.67.8.56A11.67 11.67 0 0 0 12 .6Z"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h17M7 14l4-5 4 3 6-8"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7 5l10 5"/></symbol>
+</defs></svg>
+
+<header class="header"><div class="top wrap">
+<a class="brand" href="#home" aria-label="1ang 首页"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+<path d="m2 11 16-8 16 8-16 8Z" fill="currentColor"/><path d="m2 18 16 8 16-8M2 25l16 8 16-8" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="26.5" cy="6.5" r="4.3" stroke="var(--page)" stroke-width="1.6" fill="var(--point)"/></svg>1ang</a>
+<div class="navgroup"><nav id="nav" aria-label="主导航">
+<a href="#home">首页</a><a href="#projects">项目</a><a href="#notes">实验笔记</a><a href="#skills">技能</a><a href="#cv">简历</a>
+</nav>
+<div class="tools"><a class="iconbtn" href="https://github.com/G1111111l" target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页" title="GitHub"><svg class="ic github" aria-hidden="true"><use href="#gh"/></svg></a>
+<button class="iconbtn" id="theme" aria-label="切换至深色模式" title="切换配色"><svg class="ic" aria-hidden="true"><use href="#moon"/></svg></button>
+<button class="iconbtn" id="menu" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg class="ic" aria-hidden="true"><use href="#lines"/></svg></button>
+</div></div></div></header>
+<main class="wrap">
+<div id="home">
+<section class="hero" aria-labelledby="main-title">
+<div><div class="overline">LLM POST-TRAINING</div>
+<h1 id="main-title">你好，我是 <span class="name">1ang</span><span class="dot">.</span></h1>
+<p class="lead">我做<strong>大模型后训练</strong>，关注模型如何从错误中学习。<br>在金融问答中，我用可执行程序定位小模型出错的步骤。<br>在医学问答中，我研究如何减少回答长度对偏好训练的干扰。</p>
+<div class="actions"><a class="btn primary" href="#projects">查看项目 <svg class="ic" aria-hidden="true"><use href="#down"/></svg></a><a class="btn" href="#cv"><svg class="ic" aria-hidden="true"><use href="#file"/></svg> 简历速览</a></div>
+</div>
+<figure class="landscape">
+<svg id="surface" aria-label="优化路径示意图，橙色折线沿绿色网格曲面走向低点，非实验数据" role="img" viewBox="0 0 540 300"><defs>
+<pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".85" fill="currentColor" opacity=".26"/></pattern>
+<radialGradient id="fade"><stop offset=".46" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+<mask id="fader"><rect x="0" y="0" width="540" height="300" fill="url(#fade)"/></mask>
+</defs><rect width="540" height="300" fill="url(#dots)" mask="url(#fader)"/>
+<g id="grid"></g></svg>
+</figure></section>
+<section id="projects" class="section">
+<div class="section-head"><h2>精选项目</h2><span class="en">SELECTED PROJECTS</span></div>
+<div class="cards">
+<a class="project fin" href="#fin"><div class="kicker">01<i></i>GRPO &nbsp; / &nbsp; OPD</div>
+<h3>金融推理与在线策略蒸馏</h3>
+<p>让 1.7B 模型生成财报计算程序，检查它第一次出错时，8B 教师能否给出正确反馈。</p>
+<svg class="art" viewBox="0 0 160 142" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g opacity=".38" stroke-dasharray="2 4"><path d="m4 96 76 39 76-39-76-39Z M22 106V69l58-30 59 31v36M80 135v-19M42 116V50M121 115V70M80 39V14"/></g>
+<path d="m20 91 60 30 60-30v6l-60 30-60-30z" fill="var(--i2)"/><path d="m20 91 60-30 60 30-60 30z" fill="var(--i1)"/>
+<g stroke-width=".7" opacity=".64"><path d="m35 84 60 30M50 76l60 30M65 69l60 30M35 99l60-30M50 106l60-30M65 114l60-30"/></g>
+<g id="bars"></g>
+<path d="M35 62 66 39l19 4 34-29m-14 2 14-2-1 13" stroke-width="2.6" stroke="var(--point)"/>
+<g fill="var(--point)" stroke="var(--tint)" stroke-width="1.4"><circle cx="35" cy="62" r="3.5"/><circle cx="66" cy="39" r="3.5"/><circle cx="85" cy="43" r="3.5"/></g>
+</svg>
+<div class="stat"><div><b>+0.79 <span>个百分点</span></b><small>FinQA 测试集执行准确率</small></div><span class="read">项目详情 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></span></div></a>
+<a class="project med" href="#med"><div class="kicker">02<i></i>SFT &nbsp; / &nbsp; DPO &nbsp; / &nbsp; GRPO</div>
+<h3>医学问答与偏好对齐</h3>
+<p>发现优选回答普遍偏长后，重新构造偏好对，检验模型在医学选择题上的表现。</p>
+<svg class="art" viewBox="0 0 160 142" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<g opacity=".45" stroke-dasharray="2 4"><path d="M6 96 80 134l74-38L80 59Z M24 106V46M136 106V46M80 134V80M80 59V9M15 78l65-32 65 32"/></g>
+<g id="sheets"></g>
+<path fill="var(--tint)" d="m80 11 55 28-55 28-55-28Z"/>
+<g transform="matrix(1 .5 -1 .5 80 39)"><path d="M-22-8H-8V-22H8V-8H22V8H8V22H-8V8H-22Z" fill="var(--i2)" stroke-width="1.7"/></g>
+<path d="m80 67 55-28v5L80 72 25 44v-5l55 28Z" fill="var(--i1)"/><path d="M80 67v5"/>
+<g stroke="var(--tone)" stroke-width="1.5"><path d="m14 99 23 11 7-6 7 12 9-21 8 28 10-9 9 4 51-26"/></g>
+</svg>
+<div class="stat"><div><b>+1.97 <span>个百分点</span></b><small>去重后 813 题内部准确率</small></div><span class="read">项目详情 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></span></div></a>
+</div>
+</section>
+<section class="section" id="notes">
+<div class="section-head"><h2>实验笔记</h2><span class="en">LAB NOTES</span></div>
+<div class="notes">
+<details id="denominator">
+<summary><span class="num">01</span><span class="note-title">程序能执行，增长率为什么算错了？</span><span class="note-code">FinQA / OPD</span><svg class="ic" aria-hidden="true"><use href="#plus"/></svg></summary>
+<div class="note-body">
+<p>假设一家公司上年营收 100 万元，本年营收 120 万元。计算同比增长率时，模型正确取出了两个数字，却可能在除法那一步选错分母。</p>
+<p><strong>选一个分母，运行这道构造示例。</strong> 两种写法都能执行，示例不涉及真实公司或模型输出。</p>
+<div class="options" role="group" aria-label="选择分母"><button type="button" aria-pressed="true" data-divisor="120">本年营收 120</button><button type="button" aria-pressed="false" data-divisor="100">上年营收 100</button></div>
+<div class="callout" id="division" aria-live="polite"></div>
+<p style="margin-top:15px">所以我会在学生首次选错操作数的位置停下来，让教师看到完全相同的前缀，再比较它给正确选项和错误选项的概率。如果教师也偏向错误的分母，这一步的蒸馏监督就值得重新检查。</p>
+<a class="read" href="#fin">阅读金融项目 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a>
+</div></details>
+<details id="bias">
+<summary><span class="num">02</span><span class="note-title">只看长度，能猜对多少偏好标签？</span><span class="note-code">DPO / Data</span><svg class="ic" aria-hidden="true"><use href="#plus"/></svg></summary>
+<div class="note-body">
+<p>在早期的 4,919 对医学样本里，4,220 对的优选回答更长。仅凭长度就能猜中至少 <strong>85.8%</strong> 的标签。这个统计量描述的是数据分布，无法单独证明模型已经在使用这条规则。</p>
+<p>重构时，我把正确选项和相似的干扰项写成同一种模板，限制两者的长度比。最终用医学选择题做独立于偏好标签的对照，再剔除与训练集重复的题目，检查分差还能保留多少。</p>
+<a class="read" href="#med">查看去重前后结果 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a>
+</div></details>
+<details id="parse">
+<summary><span class="num">03</span><span class="note-title">答题准确率提高了 21 个百分点，多少来自格式恢复？</span><span class="note-code">Cold Start / Eval</span><svg class="ic" aria-hidden="true"><use href="#plus"/></svg></summary>
+<div class="note-body">
+<p>同一批 500 道生成式选择题中，推理冷启动后有 148 题由错变对，43 题由对变错，净增 105 题。只看总分很容易忽略答案解析的影响。</p>
+<p>逐题检查这 148 道改善样本，规则初筛将 68 道归为复读或截断恢复，22 道归为格式恢复，另外 58 道在两次都能解析的情况下选项发生变化。</p>
+<div class="callout"><strong>90 / 148</strong> 道改善样本伴随输出稳定性或格式恢复。这个比例仅描述由错变对的样本，不能直接换算成推理能力提升。</div>
+<a class="read" href="#med">查看冷启动与 GRPO 对照 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a>
+</div></details>
+</div></section>
+<section class="section" id="skills">
+<div class="section-head"><h2>方法与工具</h2><span class="en">TOOLKIT</span></div>
+<dl class="stack">
+<div><dt><svg class="ic" aria-hidden="true"><use href="#layers"/></svg>模型后训练</dt><dd>SFT、DPO、GRPO、在线策略蒸馏与可验证奖励设计</dd></div>
+<div><dt><svg class="ic" aria-hidden="true"><use href="#chart"/></svg>数据与评测</dt><dd>难负例挖掘、数据重叠审计、配对检验与 Token 级错误分析</dd></div>
+<div><dt><svg class="ic" aria-hidden="true"><use href="#box"/></svg>训练与推理</dt><dd>PyTorch、Transformers、TRL、PEFT、LoRA 与 vLLM 同卡采样</dd></div>
+</dl>
+</section></div>
+
+<article class="paper fin" id="fin" hidden>
+<a class="back" href="#projects"><svg class="ic" aria-hidden="true"><use href="#back"/></svg> 返回项目</a>
+<div class="kicker">01<i></i>FINANCIAL REASONING</div>
+<h1>金融推理与在线策略蒸馏</h1>
+<p>财报问题常常同时涉及年份、单位和中间结果。为了检查小模型究竟在哪一步出错，我让它输出一段可以执行的计算程序，再研究怎样把 Qwen3-8B 的推理能力迁移给 Qwen3-1.7B。</p>
+<h2>学生模型学到了多少？</h2>
+<div class="table"><table aria-label="对比 Qwen3-1.7B 的 SFT 基线和蒸馏后结果">
+<thead><tr><th scope="col">评测集</th><th scope="col">1.7B SFT</th><th scope="col">蒸馏后</th><th scope="col">变化</th></tr></thead>
+<tbody>
+<tr><th scope="row">FinQA 验证集</th><td>69.08%</td><td>71.23%</td><td>+2.15 pp</td></tr>
+<tr><th scope="row">FinQA 测试集</th><td>69.57%</td><td>70.36%</td><td>+0.79 pp</td></tr>
+<tr><th scope="row">TAT-QA 算术题</th><td>35.91%</td><td>37.77%</td><td>+1.86 pp</td></tr>
+</tbody></table></div>
+<p class="sub">FinQA 使用程序执行准确率。外部评测使用 TAT-QA 测试集的 699 道算术题，指标为精确匹配率。pp 表示百分点。</p>
+<h2>从财报问题到可执行的程序</h2>
+<p>我将 6,237 条 FinQA 训练样本转成领域专用语言（DSL）程序生成任务。在 8B 教师模型上先做监督微调，再用 GRPO 优化执行结果、操作数来源与输出合法性。动态采样时剔除组内奖励方差为零的问题，教师在 FinQA 验证集上的执行准确率为 <strong>75.65%</strong>。</p>
+<h2>让教师看到学生实际走过的步骤</h2>
+<p>用 TRL 的 GKDTrainer 实现在线策略蒸馏（On-Policy Distillation）。1.7B 学生在线生成推理轨迹，冻结的 BF16 教师在相同前缀下给出下一个 Token 的概率分布。训练使用全词表 Jensen–Shannon 散度，对齐两者的预测分布。</p>
+<p>8B 到 1.7B 的蒸馏在单张 48 GB GPU 上完成，混合续训阶段的峰值分配显存约为 34.09 GiB。</p>
+<h2>教师整题做对了，每一步都教得好吗？</h2>
+<p>针对年份绑定、分母选择、单位换算和中间结果引用四类错误，我先构造目标程序，再生成对应的训练候选，并分两层检查教师的监督质量。</p>
+<div class="callout"><h3>整题层面 · 985 道优势样本</h3>
+<p>用 vLLM 让教师和学生每题分别采样 4 次，根据程序执行正确率的差异筛选样本，覆盖 110 家公司和 582 个财报页。续训时，原始样本占 70%，优势样本占 30%。</p></div>
+<div class="callout"><h3>局部决策 · 1,000 道候选样本</h3>
+<p>定位学生首次错误决策，比较师生在相同前缀下的候选 Token 概率、对数概率差、JSD 和 Top-K 重叠度，筛出有局部纠错信号的候选题。这组候选只记录筛选结果，未把上表的分数变化归因于它。</p></div>
+<a class="open-note" href="#denominator">动手试一试，选错分母的程序为什么也能运行？ <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a>
+<div class="jump"><a class="back" href="#projects"><svg class="ic" aria-hidden="true"><use href="#back"/></svg> 全部项目</a><a class="read" href="#med">医学问答与偏好对齐 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a></div>
+</article>
+<article class="paper med" id="med" hidden>
+<a class="back" href="#projects"><svg class="ic" aria-hidden="true"><use href="#back"/></svg> 返回项目</a>
+<div class="kicker">02<i></i>MEDICAL ALIGNMENT</div>
+<h1>医学问答与偏好对齐</h1>
+<p>在早期 4,919 对医学偏好样本中，有 85.8% 的优选回答比另一条更长。如果只看偏好预测准确率，很难判断模型学到了医学知识，还是偏爱更长的回答。</p>
+<h2>先检查偏好数据，再看下游表现</h2>
+<p>我将 4 万条医疗问答和 1 万条通用对话清洗、去重并分层切分，用 47,500 条训练样本和 2,500 条验证样本，在 Qwen2.5-3B-Instruct 上完成 BF16 LoRA 微调。随后基于同一 SFT 模型，分开运行 DPO 和推理冷启动后的 GRPO 两组实验。</p>
+<p>DPO 分支保留 2,229 对自然问答偏好样本。在 CMExam 训练集中，从错误选项里挑出与正确答案字符二元组相似度高的干扰项，统一正负回答模板，把字符长度比限制在 0.80 至 1.25 之间。由此构造 3,771 对难负例样本，共得到 6,000 对偏好数据。</p>
+<div class="table" style="margin-top:18px"><table aria-label="DPO 对比 SFT 医学选择题内部评测"><thead><tr><th scope="col">内部医学评测</th><th scope="col">SFT</th><th scope="col">DPO</th><th scope="col">变化</th></tr></thead><tbody>
+<tr><th scope="row">全部 818 题</th><td>73.59%</td><td>75.67%</td><td>+2.08 pp</td></tr>
+<tr><th scope="row">去重后 813 题</th><td>73.55%</td><td>75.52%</td><td>+1.97 pp</td></tr>
+</tbody></table></div>
+<p class="sub">去重后，SFT 答对 598 题，DPO 答对 614 题。剔除的是与训练集精确重复的 5 道题。历史评测模板中部分中文显示异常，且多轮实验查看过同一题集，结果仅用于内部比较。pp 表示百分点。</p>
+<h2>把输出格式恢复和答题增益分开</h2>
+<p>在另一个分支，我用 1,500 条带解析样本做推理冷启动，让模型分段输出推理和答案。在固定的 500 道生成式选择题上，答案可解析率从 62.6% 升至 87.6%，准确率从 29.6% 升至 50.6%。</p>
+<a class="open-note" href="#parse">查看 148 道由错变对的样本归因 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a>
+<h2>继续训练能持续带来增益吗？</h2>
+<p>从 5,000 道候选题中筛出 1,000 道质量合格、类别和答案位置均衡的训练题。GRPO 每题采样 4 次，答案正确得 1 分，格式合规另得 0.1 分。借助 100 道固定探测题跟踪训练过程，并对比四个检查点。</p>
+<div class="table" style="margin-top:18px"><table aria-label="GRPO 验证集检查点准确率"><thead><tr><th scope="col">模型</th><th scope="col">验证集正确数</th><th scope="col">准确率</th></tr></thead>
+<tbody><tr><th scope="row">冷启动基线</th><td>58 / 90</td><td>64.44%</td></tr>
+<tr><th scope="row">第 200 步</th><td>60 / 90</td><td>66.67%</td></tr>
+<tr><th scope="row">第 400 步</th><td>58 / 90</td><td>64.44%</td></tr>
+<tr><th scope="row">第 600 步</th><td>58 / 90</td><td>64.44%</td></tr>
+<tr><th scope="row">第 800 步</th><td>59 / 90</td><td>65.56%</td></tr>
+</tbody></table></div>
+<p class="sub">第 200 步比基线多答对 2 道验证题，提升 2.22 个百分点。在 818 道内部测试题上从 606 题增至 608 题，配对检验 p = 0.727，未观察到稳定的泛化增益。</p>
+<div class="callout"><h3>单卡 GRPO · 采样后端对照</h3>
+<p>在 RTX 4090 上固定模型和 20 道题，每题生成 4 条回答。由 Transformers 采样切换为 vLLM 同卡部署后，20 步基准中平均训练步耗时由 <strong>43.15 秒降至 6.26 秒</strong>，不含初始化。峰值分配显存由 10.89 GiB 增至 17.70 GiB。</p>
+<p>两组分别生成 11,180 与 9,217 个 Token，实际生成长度不同。85.5% 的降幅仅对应该次基准的单步耗时。</p></div>
+<div class="jump"><a class="back" href="#projects"><svg class="ic" aria-hidden="true"><use href="#back"/></svg> 全部项目</a><a class="read" href="#fin">金融推理与在线策略蒸馏 <svg class="ic" aria-hidden="true"><use href="#arr"/></svg></a></div>
+</article>
+<article class="paper cv" id="cv" hidden>
+<a class="back" href="#home"><svg class="ic" aria-hidden="true"><use href="#back"/></svg> 返回首页</a>
+<div class="cvhead"><h1>1ang</h1><a href="https://github.com/G1111111l">github.com/G1111111l</a></div>
+<p>大模型后训练方向　·　强化学习、在线策略蒸馏与偏好对齐</p>
+<button class="btn primary" type="button" id="print"><svg class="ic" aria-hidden="true"><use href="#file"/></svg> 打印 / 保存为 PDF</button>
+<h2><a href="#fin">金融推理与在线策略蒸馏</a></h2>
+<p><strong>领域微调与 GRPO</strong>　将 FinQA 的 6,237 条训练样本转为可执行程序生成任务。针对 Qwen3-8B 教师设计执行结果、操作数溯源和格式合法性奖励，动态过滤组内奖励零方差样本，验证集执行准确率达到 75.65%。</p>
+<p><strong>在线蒸馏与错误分析</strong>　使用 TRL GKDTrainer，在单张 48 GB GPU 上将教师的推理能力迁移给 Qwen3-1.7B。比较相同前缀下的全词表概率分布，使用 JSD 优化学生。按师生执行正确率差异筛出 985 道样本混合续训，另定位首次错误决策，筛选 1,000 道具备局部纠错信号的候选题。</p>
+<p><strong>评测结果</strong>　较 1.7B SFT 基线，FinQA 验证集执行准确率从 69.08% 升至 71.23%，测试集从 69.57% 升至 70.36%。在 TAT-QA 测试集的 699 道算术题上，精确匹配率从 35.91% 升至 37.77%。</p>
+<h2><a href="#med">医学问答与偏好对齐</a></h2>
+<p><strong>偏好数据与 DPO</strong>　构建 5 万条医疗及通用对话数据集，在 Qwen2.5-3B-Instruct 上完成 LoRA 微调。针对优选回答普遍偏长的问题，约束回答模板和长度比，结合难负例构建 6,000 对偏好数据。去除精确重题后，813 题内部准确率较 SFT 提升 1.97 个百分点。</p>
+<p><strong>推理冷启动与 GRPO</strong>　在独立分支用 1,500 条推理样本进行冷启动，500 题生成式准确率从 29.6% 升至 50.6%。进一步筛选 1,000 道医学题，以正确性和格式设计 GRPO 奖励，第 200 步在 90 题验证集上较冷启动基线多答对 2 题。</p>
+<p><strong>训练效率</strong>　单张 RTX 4090 上使用 vLLM 同卡采样，在固定模型和题集的 20 步对照中，平均单步训练耗时从 43.15 秒降至 6.26 秒，计时不含初始化。</p>
+<h2>专业技能</h2>
+<p><strong>后训练与工程</strong>　SFT、DPO、GRPO、On-Policy Distillation、PyTorch、Transformers、TRL、PEFT、LoRA、BF16、vLLM。</p>
+<p><strong>数据与评测</strong>　偏好对构建、难负例挖掘、评测集污染检测、消融分析、配对检验和 Token 级错误归因。</p>
+</article>
+<footer><a class="textlink" href="#home">© 1ang</a><div><a class="textlink" href="https://github.com/G1111111l" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" aria-hidden="true"><use href="#ext"/></svg></a><button class="textlink toplink" type="button" id="totop" aria-label="回到顶部">回到顶部 <svg class="ic" aria-hidden="true"><use href="#up"/></svg></button></div></footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function theme(night){
+ document.documentElement.dataset.mode=night?'night':'day';
+ $('#theme use').setAttribute('href',night?'#sun':'#moon');
+ $('#theme').setAttribute('aria-label',night?'切换至浅色模式':'切换至深色模式');
+ try{localStorage.setItem('1ang-theme',night?'1':'0')}catch(e){}
+}
+try{theme(localStorage.getItem('1ang-theme')==='1')}catch(e){}
+$('#theme').onclick=()=>theme(document.documentElement.dataset.mode!=='night');
+function menu(open){
+ $('#nav').classList.toggle('open',open);
+ $('#menu').setAttribute('aria-expanded',String(open));
+ $('#menu').setAttribute('aria-label',open?'收起导航':'展开导航')
+}
+$('#menu').onclick=()=>menu(!$('#nav').classList.contains('open'));
+document.addEventListener('click',e=>{if (!e.target.closest('#menu'))menu(false)});
+document.onkeydown=e=>{if(e.key==='Escape')menu(false)};
+$('#totop').onclick=()=>window.scrollTo(0,0);
+$('#print').onclick=()=>window.print();
+function sample(n){
+ $$('[data-divisor]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.divisor)===n)));
+ $('#division').textContent='(120 − 100) ÷ '+n+' = '+(20/n*100).toFixed(2)+'%　'+(n===100?'正确。同比增长率以上年营收为基数。':'计算可以执行，但分母用错了。试试上年营收。');
+}
+$$('[data-divisor]').forEach(el=>el.onclick=()=>sample(Number(el.dataset.divisor)));sample(120);
+const titles={home:'大模型后训练',fin:'金融推理与在线策略蒸馏',med:'医学问答与偏好对齐',cv:'简历速览'};
+let current;
+function selectNav(key){for(let a of $$('nav a')){if(a.hash==='#'+key)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}}
+function route(){
+ const hash=location.hash.slice(1),target=document.getElementById(hash);
+ current=Object.hasOwn(titles,hash)?hash:'home';
+ for(let id of Object.keys(titles))document.getElementById(id).hidden=id!==current;
+ document.title=titles[current]+' · 1ang';
+ const detail=target&&target.tagName==='DETAILS';
+ if(detail)target.open=true;
+ selectNav(current==='cv'?'cv':current!=='home'?'projects':detail?'notes':target?hash:'home');
+ if(!target||current!=='home'||hash==='home')window.scrollTo(0,0);
+ else target.scrollIntoView({block:'start'});
+}
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash){e.preventDefault();route()}});
+addEventListener('scroll',()=>{
+ if(current!=='home')return;
+ let t='home';
+ for(let sec of $$('#home .section')) if(sec.getBoundingClientRect().top<innerHeight*.33)t=sec.id;
+ if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2&&location.hash!=='#notes'&&!$('.notes details[open]')&&$('#projects').getBoundingClientRect().top<0)t='skills';
+ if((location.hash==='#skills'||location.hash==='#notes')&&$('#skills').getBoundingClientRect().bottom<innerHeight)t=location.hash.slice(1);
+ selectNav(t)
+},{passive:true});
+// 首页插图为教学示意，使用参数化曲面，与测量数据无关。
+function surface(){
+ const grid=$('#grid');
+ const z=(x,y)=>.37*(x*x+y*y)+.93*Math.exp(-((x+.54)**2/.18+(y-.13)**2/.29))+.83*Math.exp(-((x-.51)**2/.32+(y+.54)**2/.19))-.34*Math.exp(-((x-.3)**2/.21+(y-.45)**2/.14))+.14*Math.sin(3*x+4*y);
+ const xyz=(x,y)=>[270+147*x-104*y,176+48*x+58*y-z(x,y)*92];
+ const xy=(x,y)=>xyz(x,y).map(x=>x.toFixed(2)).join(' ');
+ let out='';
+ const n=38;
+ for(let j=0;j<n;j++){
+   let a=j*2/n-1,b=(j+1)*2/n-1;
+   let strip='',bottom='',vert='';
+   for(let k=0;k<=n;k++){
+    let x=k*2/n-1,u=xy(x,a),v=xy(x,b);
+    strip+=(k===0?'M':' L')+u;
+    bottom=' L'+v+bottom;
+    vert+=' M'+u+' L'+v;
+   }
+   out+='<path d="'+strip+bottom+' Z" fill="var(--page)" stroke="var(--page)" stroke-width="1.1"/>';
+   out+='<path d="'+strip+bottom+' Z" fill="currentColor" fill-opacity=".044"/>';
+   out+='<path d="'+strip+vert+(j===n-1?' M'+xy(1,b)+bottom:'')+'" fill="none" stroke="currentColor" stroke-width=".9" stroke-opacity=".8"/>';
+ }
+ const way=[[-.63,-.048],[-.40,-.068],[-.30,.135],[-.14,.29],[.02,.26],[.13,.45],[.28,.44]].map(p=>xyz(...p));
+ let d=way.map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');
+ out+='<path d="'+d+'" fill="none" stroke="var(--page)" stroke-width="5"/><path d="'+d+'" fill="none" stroke="var(--point)" stroke-width="2.7"/>';
+ way.forEach(([x,y],i)=>{if(i===way.length-1)out+='<circle cx="'+x+'" cy="'+y+'" r="10" stroke="var(--point)" fill="none" stroke-width="1.4"/>';out+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===0||i===way.length-1?5.2:3.5)+'" fill="var(--point)" stroke="var(--page)" stroke-width="1.4"/>'});
+ for(let [index,l,dx,dy] of [[0,'θ₀',-9,-19],[way.length-1,'θ*',20,5]]){
+  const [x,y]=way[index];out+='<text class="math" x="'+(x+dx)+'" y="'+(y+dy)+'">'+l+'</text>';
+ }
+ grid.innerHTML=out;
+}
+surface();
+for(let [x,y,h] of [[48,92,18],[71,103,42],[94,92,34],[117,81,55]]){
+ $('#bars').innerHTML+='<g transform="translate('+x+' '+(y-h)+')"><path d="M0-10 10-5 0 0-10-5Z" fill="var(--paper)"/><path d="M-10-5 0 0v'+h+'l-10-5Z" fill="var(--i1)"/><path d="M10-5 0 0v'+h+'l10-5Z" fill="var(--i2)"/></g>';
+}
+for(let j of [3,2,1]){
+ $('#sheets').innerHTML+='<g transform="translate(0 '+(j*15)+')"><path d="m80 11 55 28-55 28-55-28Z" fill="var(--i1)"/><path d="m80 67 55-28v6L80 73 25 45v-6l55 28Z" fill="var(--i2)"/><path d="M80 67v6M33 40l47 24 47-24" opacity=".55"/></g>';
+}
+route();
+</script>
+</body>
+</html>
