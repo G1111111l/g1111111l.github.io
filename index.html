@@ -4,8 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f5">
-<meta name="description" content="1ang 的大模型后训练项目与实验笔记。金融推理的在线策略蒸馏、医学问答的偏好对齐与训练评测。">
-<title>1ang · 大模型后训练</title>
+<!-- ========== 个人信息设置 · 在这里修改，首页和简历会一起更新 ========== -->
+<script>
+const PROFILE = {
+  // 只替换英文双引号内的内容。可选项保留 "" 即可隐藏。
+  // 公开网站的源代码也能被看到，只填写愿意公开的信息。
+  name:        "耿杨",          // 中文姓名，留空则使用昵称
+  englishName: "Yang Geng",        // 英文名或姓名拼音
+  nickname:    "1ang",             // 左上角的站点名
+  school:      "西安电子科技大学",          // 学校全称
+  major:       "计算机技术",          // 专业或院系
+  degree:      "硕士",              // 例如 硕士研究生
+  period:      "2026.09 – 2029.06", // 就读时间，显示在简历里
+  city:        "西安",          // 例如 上海
+  email:       "1340341141@qq.com", // 换成真实邮箱后可点击发信或复制
+  github:      "G1111111l",        // GitHub 用户名，保留现有账号即可
+  phone:       "",                 // 可选 · 公开联系电话，例如 +86 1XX XXXX XXXX
+  wechat:      "",                 // 可选 · 公开微信号
+  photo:       ""                  // 可选 · 将照片放在本文件旁，填写 avatar.jpg
+};
+</script>
+<!-- ========== 个人信息设置结束 ========== -->
+<meta name="description" content="大模型后训练项目与实验笔记。金融推理的在线策略蒸馏、医学问答的偏好对齐与训练评测。">
+<title>大模型后训练</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23165345'/%3E%3Cpath d='M6 25L20 33L34 25M6 19L20 27L34 19M6 13L20 21L34 13L20 5Z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 :root{--page:#faf9f5;--ink:#1c2c29;--text:#424f4d;--muted:#626e69;--rule:#d9ddd5;--deep:#155d51;--onDeep:#fff;--orange:#b45329;--point:#db7137;--mint:#eaf2ed;--peach:#f8eee4;--paper:#fffefa;--shade:#f2f2ec;--land:#236556;--a1:#e1eee6;--a2:#90b7a4;--b1:#f7dec6;--b2:#e8a372;--serif:Georgia,"Noto Serif SC","Songti SC","STSong","SimSun",serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light;scroll-padding-top:86px}
@@ -41,8 +62,6 @@ nav [aria-current]:after{content:"";position:absolute;bottom:-9px;left:0;right:0
 .overline:before{content:"";width:30px;height:2px;background:var(--deep)}
 h1,h2,h3,.note-title{font-family:var(--serif);font-weight:700}
 .hero h1{font-size:clamp(44px,4.25vw,62px);line-height:1.27;letter-spacing:-2px;margin:17px 0 18px;white-space:nowrap}
-.name{color:var(--deep);font:italic bold 1.15em/1 Georgia,serif;letter-spacing:-.06em;margin-left:.08em}
-.dot{color:var(--point);font-family:Georgia,serif}
 .lead{font-size:16.5px;line-height:1.95;color:var(--text)}
 .lead strong{color:var(--deep);font-weight:600}
 .actions{gap:13px;margin-top:28px}
@@ -190,6 +209,93 @@ th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;fon
 .paper p,.paper li{font-size:10.8pt;line-height:1.72}.paper p+p{margin-top:4pt}
 .cvhead h1{margin:0;font-size:28pt}.table,.callout,.project,details{break-inside:avoid}a{color:inherit}.landscape{max-width:32%}.paper .jump{display:none}
 }
+/* 个人资料和简历共用同一份信息 */
+.intro, .identity-text, .resume-heading > div {min-width:0}
+.identity, .resume-heading {display:flex; align-items:center; gap:22px}
+.identity {margin:15px 0 19px}
+.identity-text, .resume-heading > div {flex:1}
+.portrait {width:92px;height:92px;object-fit:cover;object-position:center 33%;border-radius:50%;padding:4px;border:1px solid var(--rule);background:var(--paper)}
+.hero h1, .cvhead h1 {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;white-space:normal;letter-spacing:.015em;margin:0;overflow-wrap:anywhere}
+.hero h1 {font-size:clamp(42px,3.8vw,54px)}
+.name, .cvhead h1 {font-family:var(--serif);font-weight:700;color:var(--ink)}
+.name {font-size:1em;font-style:normal;line-height:1.28;margin:0;letter-spacing:.02em}
+.latin-name {color:var(--deep);font:italic 400 .55em/1.35 Georgia,serif;letter-spacing:-.025em}
+.credentials,.contacts,.entry,.facts,.email-group,.cv-contacts,.education-row {display:flex;align-items:center}
+.credentials,.contacts,.cv-contacts,.facts,.education-row {flex-wrap:wrap}
+.credentials,.contacts,.cv-contacts {font-size:14px;line-height:1.6;column-gap:20px;row-gap:7px}
+.credentials {margin-top:12px;color:var(--text);font-size:15px}
+.entry {gap:7px;min-width:0;overflow-wrap:anywhere}
+.entry .ic {width:17px;height:17px;color:var(--deep)}
+.entry .outward {width:12px;height:12px;margin-left:-4px}
+.facts {--spacing:21px;min-width:0;gap:2px var(--spacing);overflow:hidden}
+.facts>span {position:relative;min-width:0;overflow-wrap:anywhere}
+.facts>span::before {content:"";position:absolute;left:calc(var(--spacing) * -.5 - 1.5px);top:calc(50% - 1.5px);width:3px;height:3px;background:var(--muted);border-radius:50%}
+.credentials .entry {align-items:flex-start}
+.credentials .entry .ic {margin-top:calc(.8em - 8.5px)}
+.contacts {margin-top:18px;color:var(--deep);font-size:14px}
+.contacts a[href]:hover [data-field], .cv a[href].entry:hover [data-field],.cvhead a:hover {text-decoration:underline;text-underline-offset:4px}
+.contacts .entry:not([href]) {color:var(--text)}
+.email-group {position:relative;max-width:100%;gap:3px;min-width:0}
+.copy-address {display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:4px;color:var(--muted)}
+.copy-address .ic {width:15px;height:15px}
+.copy-address:hover {color:var(--deep);background:var(--mint)}
+.copy-status:not(:empty) {position:absolute;top:calc(100% + 4px);left:0;z-index:2;font-size:12px;padding:4px 10px;box-shadow:0 2px 8px #0001;border-radius:5px;color:var(--onDeep);background:var(--deep)}
+.intro .actions {margin-top:21px}
+.brand {font-family:var(--serif);max-width:26%;letter-spacing:-.035em}
+.brand span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cvhead {gap:8px 18px}
+.cvhead h1 {font-size:36px;line-height:1.3}
+.cvhead a {font-size:14px;overflow-wrap:anywhere}
+.resume-heading {margin:15px 0 12px}
+.cv-contacts {margin-top:9px;color:var(--text)}
+.education-row {justify-content:space-between;gap:2px 12px;color:var(--text);font-size:15px}
+.education-row [data-field="school"] {font-weight:600;color:var(--deep)}
+.education-row [data-field="period"] {font:14px/1.6 var(--mono);color:var(--muted)}
+footer>a {overflow-wrap:anywhere;max-width:48%}
+@media(max-width:980px){
+  .identity, .resume-heading {gap:14px}
+  .portrait {width:78px;height:78px}
+  .credentials {font-size:14px}
+  .credentials, .contacts, .cv-contacts {column-gap:14px}
+  .hero h1 {font-size:38px}
+  .intro .lead br {display:none}
+}
+@media(max-width:790px){
+  .hero h1,.cvhead h1 {font-size:34px;column-gap:12px}
+  .identity {margin:14px 0}
+  .credentials,.contacts,.cv-contacts {font-size:13px;gap:7px 14px}
+  .credentials {margin-top:8px}
+  .contacts {margin-top:15px}
+  .portrait {width:68px;height:68px;padding:2px}
+  .facts {--spacing:16px}
+  .hero .actions {margin-top:18px}
+}
+@media(max-width:650px){
+  .brand {max-width:56%}
+  .hero {padding-top:29px}
+  .hero h1 {font-size:clamp(31px,8.8vw,40px)}
+  .identity {align-items:flex-start}
+  .identity:has(.portrait:not([hidden])) {flex-direction:row-reverse}
+  .credentials {font-size:14px}
+  .contacts .entry, .credentials .entry, .cv-contacts .entry {gap:5px}
+  .credentials,.contacts,.cv-contacts {column-gap:12px}
+  .contacts .entry .ic, .cv-contacts .entry .ic {width:15px;height:15px}
+  .contacts .entry .outward {width:11px;height:11px;margin-left:-1px}
+  .resume-heading {align-items:flex-start;flex-direction:row-reverse;margin-top:0}
+  .cvhead a {font-size:13px}
+  .cv .back {margin-bottom:15px}
+  .cv .education-row {font-size:14px}
+  .education-row [data-field="period"] {font-size:13px}
+}
+@media print{
+  .cvhead h1 {font-size:23pt}
+  .cvhead a, .cv-contacts,.cv .education-row,.education-row [data-field="period"] {font-size:10pt}
+  .resume-heading {margin:0 0 6pt;align-items:center;flex-direction:row}
+  .cv-contacts {margin-top:4pt}
+  .cv h2 {font-size:14pt;padding:10pt 0 3pt;margin-bottom:5pt}
+  .cv p {font-size:10.5pt;line-height:1.63}
+  .copy-address,.copy-status {display:none}
+}
 </style>
 </head>
 <body>
@@ -208,25 +314,54 @@ th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;fon
 <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M4 4v16h17M7 14l4-5 4 3 6-8"/></symbol>
 <symbol id="box" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7 5l10 5"/></symbol>
+<symbol id="edu" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM6 10v6q6 5 12 0v-6m4-2v8"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="envelope" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="telephone" viewBox="0 0 24 24"><path d="m6 3 3 5-2 3a16 16 0 0 0 6 6l3-2 5 3c.4 3-1 4-4 3.6C10 20 4 14 2.4 7 2 4 3 2.6 6 3Z"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 11a9 8 0 0 1-9 8c-1 0-2.5-.2-3.5-.6L4 20l1-4a9 8 0 1 1 16-5Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.4"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4.5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v.5"/></symbol>
 </defs></svg>
 
 <header class="header"><div class="top wrap">
-<a class="brand" href="#home" aria-label="1ang 首页"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+<a class="brand" href="#home" aria-label="首页"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
 <path d="m2 11 16-8 16 8-16 8Z" fill="currentColor"/><path d="m2 18 16 8 16-8M2 25l16 8 16-8" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="26.5" cy="6.5" r="4.3" stroke="var(--page)" stroke-width="1.6" fill="var(--point)"/></svg>1ang</a>
+<circle cx="26.5" cy="6.5" r="4.3" stroke="var(--page)" stroke-width="1.6" fill="var(--point)"/></svg><span data-field="nickname"></span></a>
 <div class="navgroup"><nav id="nav" aria-label="主导航">
 <a href="#home">首页</a><a href="#projects">项目</a><a href="#notes">实验笔记</a><a href="#skills">技能</a><a href="#cv">简历</a>
 </nav>
-<div class="tools"><a class="iconbtn" href="https://github.com/G1111111l" target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页" title="GitHub"><svg class="ic github" aria-hidden="true"><use href="#gh"/></svg></a>
+<div class="tools"><a class="iconbtn" data-github target="_blank" rel="noopener noreferrer" aria-label="GitHub 主页" title="GitHub"><svg class="ic github" aria-hidden="true"><use href="#gh"/></svg></a>
 <button class="iconbtn" id="theme" aria-label="切换至深色模式" title="切换配色"><svg class="ic" aria-hidden="true"><use href="#moon"/></svg></button>
 <button class="iconbtn" id="menu" aria-expanded="false" aria-controls="nav" aria-label="展开导航"><svg class="ic" aria-hidden="true"><use href="#lines"/></svg></button>
 </div></div></div></header>
 <main class="wrap">
 <div id="home">
 <section class="hero" aria-labelledby="main-title">
-<div><div class="overline">LLM POST-TRAINING</div>
-<h1 id="main-title">你好，我是 <span class="name">1ang</span><span class="dot">.</span></h1>
+<div class="intro">
+  <div class="overline">LLM POST-TRAINING</div>
+  <div class="identity">
+    <img class="portrait" data-photo alt="" hidden>
+    <div class="identity-text">
+      <h1 id="main-title"><span class="name" data-field="name"></span><span class="latin-name" lang="en" data-field="englishName"></span></h1>
+      <div class="credentials">
+        <div class="entry" data-if="school major degree">
+          <svg class="ic" aria-hidden="true"><use href="#edu"/></svg>
+          <span class="facts"><span data-field="school"></span><span data-field="major"></span><span data-field="degree"></span></span>
+        </div>
+        <div class="entry" data-if="city"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg><span data-field="city"></span></div>
+      </div>
+    </div>
+  </div>
 <p class="lead">主要工作集中在<strong>大模型后训练</strong>，在显卡资源不富裕的情况下重点关注模型如何从错误中学习，也就是集中在Bad Case归因分析。<br>在金融问答中，我用可执行程序定位小模型出错的步骤。<br>在医学问答中，我研究如何减少回答长度对偏好训练的干扰。</p>
+<div class="contacts" data-if="email github phone wechat" role="group" aria-label="联系方式">
+  <span class="email-group" data-if="email">
+    <a class="entry" data-email><svg class="ic" aria-hidden="true"><use href="#envelope"/></svg><span data-field="email"></span></a>
+    <button type="button" class="copy-address" title="复制邮箱" aria-label="复制邮箱" hidden><svg class="ic" aria-hidden="true"><use href="#copy"/></svg></button>
+    <span class="copy-status" role="status" aria-live="polite"></span>
+  </span>
+  <a class="entry gh-link" data-github target="_blank" rel="noopener noreferrer"><svg class="ic github" aria-hidden="true"><use href="#gh"/></svg><span data-field="github"></span><svg class="ic outward" aria-hidden="true"><use href="#ext"/></svg></a>
+  <a class="entry" data-phone><svg class="ic" aria-hidden="true"><use href="#telephone"/></svg><span data-field="phone"></span></a>
+  <span class="entry" data-if="wechat"><svg class="ic" aria-hidden="true"><use href="#chat"/></svg><span>微信 <span data-field="wechat"></span></span></span>
+</div>
 <div class="actions"><a class="btn primary" href="#projects">查看项目 <svg class="ic" aria-hidden="true"><use href="#down"/></svg></a><a class="btn" href="#cv"><svg class="ic" aria-hidden="true"><use href="#file"/></svg> 简历速览</a></div>
 </div>
 <figure class="landscape">
@@ -365,9 +500,30 @@ th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;fon
 </article>
 <article class="paper cv" id="cv" hidden>
 <a class="back" href="#home"><svg class="ic" aria-hidden="true"><use href="#back"/></svg> 返回首页</a>
-<div class="cvhead"><h1>1ang</h1><a href="https://github.com/G1111111l">github.com/G1111111l</a></div>
+<div class="resume-heading">
+  <img class="portrait" data-photo alt="" hidden>
+  <div>
+    <div class="cvhead">
+      <h1><span data-field="name"></span><span class="latin-name" lang="en" data-field="englishName"></span></h1>
+      <a data-github target="_blank" rel="noopener noreferrer">github.com/<span data-field="github"></span></a>
+    </div>
+    <div class="cv-contacts" data-if="email phone wechat city" aria-label="联系方式">
+      <a class="entry" data-email><svg class="ic" aria-hidden="true"><use href="#envelope"/></svg><span data-field="email"></span></a>
+      <a class="entry" data-phone><svg class="ic" aria-hidden="true"><use href="#telephone"/></svg><span data-field="phone"></span></a>
+      <span class="entry" data-if="wechat"><svg class="ic" aria-hidden="true"><use href="#chat"/></svg><span>微信 <span data-field="wechat"></span></span></span>
+      <span class="entry" data-if="city"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg><span data-field="city"></span></span>
+    </div>
+  </div>
+</div>
 <p>大模型后训练方向　·　强化学习、在线策略蒸馏与偏好对齐</p>
 <button class="btn primary" type="button" id="print"><svg class="ic" aria-hidden="true"><use href="#file"/></svg> 打印 / 保存为 PDF</button>
+<section data-if="school major degree period">
+  <h2>教育经历</h2>
+  <div class="education-row">
+    <span class="facts"><span data-field="school"></span><span data-field="major"></span><span data-field="degree"></span></span>
+    <span data-field="period"></span>
+  </div>
+</section>
 <h2><a href="#fin">金融推理与在线策略蒸馏</a></h2>
 <p><strong>领域微调与 GRPO</strong>　将 FinQA 的 6,237 条训练样本转为可执行程序生成任务。针对 Qwen3-8B 教师设计执行结果、操作数溯源和格式合法性奖励，动态过滤组内奖励零方差样本，验证集执行准确率达到 75.65%。</p>
 <p><strong>在线蒸馏与错误分析</strong>　使用 TRL GKDTrainer，在单张 48 GB GPU 上将教师的推理能力迁移给 Qwen3-1.7B。比较相同前缀下的全词表概率分布，使用 JSD 优化学生。按师生执行正确率差异筛出 985 道样本混合续训，另定位首次错误决策，筛选 1,000 道具备局部纠错信号的候选题。</p>
@@ -380,11 +536,69 @@ th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;fon
 <p><strong>后训练与工程</strong>　SFT、DPO、GRPO、On-Policy Distillation、PyTorch、Transformers、TRL、PEFT、LoRA、BF16、vLLM。</p>
 <p><strong>数据与评测</strong>　偏好对构建、难负例挖掘、评测集污染检测、消融分析、配对检验和 Token 级错误归因。</p>
 </article>
-<footer><a class="textlink" href="#home">© 1ang</a><div><a class="textlink" href="https://github.com/G1111111l" target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" aria-hidden="true"><use href="#ext"/></svg></a><button class="textlink toplink" type="button" id="totop" aria-label="回到顶部">回到顶部 <svg class="ic" aria-hidden="true"><use href="#up"/></svg></button></div></footer>
+<footer><a class="textlink" href="#home">© <span data-field="name"></span></a><div><a class="textlink" data-github target="_blank" rel="noopener noreferrer">GitHub <svg class="ic" aria-hidden="true"><use href="#ext"/></svg></a><button class="textlink toplink" type="button" id="totop" aria-label="回到顶部">回到顶部 <svg class="ic" aria-hidden="true"><use href="#up"/></svg></button></div></footer>
 </main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// 从页首 PROFILE 读取纯文本。可选项为空时连同图标一起隐藏。
+const person = Object.fromEntries(Object.entries(PROFILE).map(([k,v])=>[k,String(v??'').trim()]));
+person.name ||= person.nickname || person.englishName || '个人主页';
+person.email ||= '';
+person.phone ||= '';
+person.github ||= '';
+person.nickname ||= person.name;
+if(person.name === person.englishName) person.englishName = '';
+if(!/^[a-z0-9][a-z0-9-]{0,38}$/i.test(person.github)) person.github='';
+for(const el of $$('[data-field]')){
+  el.textContent = person[el.dataset.field] || '';
+  el.hidden = !el.textContent;
+}
+for(const el of $$('[data-if]')){
+  el.hidden = !el.dataset.if.split(' ').some(key=>person[key]);
+}
+$('.brand').setAttribute('aria-label',person.nickname+' 首页');
+const description = $('meta[name="description"]');
+description.content=person.name+' · '+description.content;
+for(const link of $$('[data-github]')){
+  link.hidden = !person.github;
+  if(person.github) link.href='https://github.com/'+person.github;
+}
+const realEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(person.email) && !/@example\.(com|org|net)$/i.test(person.email);
+for(const link of $$('[data-email]')){
+  link.hidden = !person.email;
+  if(realEmail) link.href='mailto:'+encodeURIComponent(person.email).replace('%40','@');
+}
+for(const link of $$('[data-phone]')){
+  link.hidden = !person.phone;
+  const digits = person.phone.replace(/[\s().-]/g,'');
+  if(/^\+?\d{5,16}$/.test(digits)) link.href='tel:'+digits;
+}
+for(const img of $$('[data-photo]')){
+  if(!person.photo) continue;
+  img.onload = ()=>{ img.hidden=false };
+  img.onerror = ()=>{ img.hidden=true };
+  img.src = person.photo;
+}
+const copyAddress=$('.copy-address');
+copyAddress.hidden=!realEmail;
+let feedbackTimer;
+copyAddress.onclick=async()=>{
+  const message=$('.copy-status');
+  try{
+    await navigator.clipboard.writeText(person.email);
+    message.textContent='邮箱已复制';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents($('.email-group [data-field="email"]'));
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    message.textContent='已选中邮箱，请手动复制';
+  }
+  clearTimeout(feedbackTimer);
+  feedbackTimer=setTimeout(()=>{message.textContent=''},2400);
+};
 function theme(night){
  document.documentElement.dataset.mode=night?'night':'day';
  $('#theme use').setAttribute('href',night?'#sun':'#moon');
@@ -415,7 +629,7 @@ function route(){
  const hash=location.hash.slice(1),target=document.getElementById(hash);
  current=Object.hasOwn(titles,hash)?hash:'home';
  for(let id of Object.keys(titles))document.getElementById(id).hidden=id!==current;
- document.title=titles[current]+' · 1ang';
+ document.title=person.name+' · '+titles[current];
  const detail=target&&target.tagName==='DETAILS';
  if(detail)target.open=true;
  selectNav(current==='cv'?'cv':current!=='home'?'projects':detail?'notes':target?hash:'home');
@@ -424,7 +638,7 @@ function route(){
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.hash===location.hash){e.preventDefault();route()}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash&&a.hash===location.hash){e.preventDefault();route()}});
 addEventListener('scroll',()=>{
  if(current!=='home')return;
  let t='home';
