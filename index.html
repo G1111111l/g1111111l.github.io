@@ -12,10 +12,22 @@ const PROFILE = {
   name:        "耿杨",          // 中文姓名，留空则使用昵称
   englishName: "Yang Geng",        // 英文名或姓名拼音
   nickname:    "1ang",             // 左上角的站点名
-  school:      "西安电子科技大学",          // 学校全称
-  major:       "计算机技术",          // 专业或院系
-  degree:      "硕士",              // 例如 硕士研究生
-  period:      "2026.09 – 2029.06", // 就读时间，显示在简历里
+  // 教育经历 · 两段分别填写，按这里的顺序展示。只改引号里的内容。
+  // school、major、period 全部留空时隐藏该段。就读时间只在简历中显示。
+  education: [
+    {
+      degree: "硕士",
+      school: "西安电子科技大学",
+      major:  "计算机技术",
+      period: "2026.09 – 2029.06"
+    },
+    {
+      degree: "本科",
+      school: "西安电子科技大学",
+      major:  "计算机科学与技术",
+      period: "2022.09 – 2026.06"
+    }
+  ],
   city:        "西安",          // 例如 上海
   email:       "1340341141@qq.com", // 换成真实邮箱后可点击发信或复制
   github:      "G1111111l",        // GitHub 用户名，保留现有账号即可
@@ -220,18 +232,23 @@ th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;fon
 .name, .cvhead h1 {font-family:var(--serif);font-weight:700;color:var(--ink)}
 .name {font-size:1em;font-style:normal;line-height:1.28;margin:0;letter-spacing:.02em}
 .latin-name {color:var(--deep);font:italic 400 .55em/1.35 Georgia,serif;letter-spacing:-.025em}
-.credentials,.contacts,.entry,.facts,.email-group,.cv-contacts,.education-row {display:flex;align-items:center}
-.credentials,.contacts,.cv-contacts,.facts,.education-row {flex-wrap:wrap}
-.credentials,.contacts,.cv-contacts {font-size:14px;line-height:1.6;column-gap:20px;row-gap:7px}
-.credentials {margin-top:12px;color:var(--text);font-size:15px}
+.contacts,.entry,.email-group,.cv-contacts {display:flex;align-items:center}
+.contacts,.cv-contacts {flex-wrap:wrap;font-size:14px;line-height:1.6;column-gap:20px;row-gap:7px}
+.education-list {display:grid;list-style:none;padding:0;gap:8px;color:var(--text);font-size:15px;line-height:1.6}
+.credentials {margin-top:14px}
+.paper .education-list {padding:0}
+.paper .education-row {margin:0;font-size:15px}
+.education-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;break-inside:avoid}
+.education-degree {min-width:3.8em;text-align:center;font-size:.86em;font-weight:600;letter-spacing:.06em;padding:2px 8px;border-radius:5px;background:var(--mint);color:var(--deep)}
+.education-facts {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px;overflow-wrap:anywhere}
+.education-school {color:var(--ink);font-weight:600}
+.education-major {color:var(--text)}
+.education-period {color:var(--muted);font:14px/1.6 var(--mono);overflow-wrap:anywhere}
+#cv-education {break-inside:avoid}
+#cv-education .education-row + .education-row {border-top:1px solid var(--rule);padding-top:8px}
 .entry {gap:7px;min-width:0;overflow-wrap:anywhere}
 .entry .ic {width:17px;height:17px;color:var(--deep)}
 .entry .outward {width:12px;height:12px;margin-left:-4px}
-.facts {--spacing:21px;min-width:0;gap:2px var(--spacing);overflow:hidden}
-.facts>span {position:relative;min-width:0;overflow-wrap:anywhere}
-.facts>span::before {content:"";position:absolute;left:calc(var(--spacing) * -.5 - 1.5px);top:calc(50% - 1.5px);width:3px;height:3px;background:var(--muted);border-radius:50%}
-.credentials .entry {align-items:flex-start}
-.credentials .entry .ic {margin-top:calc(.8em - 8.5px)}
 .contacts {margin-top:18px;color:var(--deep);font-size:14px}
 .contacts a[href]:hover [data-field], .cv a[href].entry:hover [data-field],.cvhead a:hover {text-decoration:underline;text-underline-offset:4px}
 .contacts .entry:not([href]) {color:var(--text)}
@@ -248,15 +265,12 @@ th:not(:first-child),td{white-space:nowrap}.cvhead{gap:0}.cvhead h1{margin:0;fon
 .cvhead a {font-size:14px;overflow-wrap:anywhere}
 .resume-heading {margin:15px 0 12px}
 .cv-contacts {margin-top:9px;color:var(--text)}
-.education-row {justify-content:space-between;gap:2px 12px;color:var(--text);font-size:15px}
-.education-row [data-field="school"] {font-weight:600;color:var(--deep)}
-.education-row [data-field="period"] {font:14px/1.6 var(--mono);color:var(--muted)}
 footer>a {overflow-wrap:anywhere;max-width:48%}
 @media(max-width:980px){
   .identity, .resume-heading {gap:14px}
   .portrait {width:78px;height:78px}
   .credentials {font-size:14px}
-  .credentials, .contacts, .cv-contacts {column-gap:14px}
+  .contacts, .cv-contacts {column-gap:14px}
   .hero h1 {font-size:38px}
   .intro .lead br {display:none}
 }
@@ -267,7 +281,9 @@ footer>a {overflow-wrap:anywhere;max-width:48%}
   .credentials {margin-top:8px}
   .contacts {margin-top:15px}
   .portrait {width:68px;height:68px;padding:2px}
-  .facts {--spacing:16px}
+  .education-row {column-gap:9px}
+  .education-facts {column-gap:9px}
+  .education-period {font-size:13px}
   .hero .actions {margin-top:18px}
 }
 @media(max-width:650px){
@@ -277,19 +293,26 @@ footer>a {overflow-wrap:anywhere;max-width:48%}
   .identity {align-items:flex-start}
   .identity:has(.portrait:not([hidden])) {flex-direction:row-reverse}
   .credentials {font-size:14px}
-  .contacts .entry, .credentials .entry, .cv-contacts .entry {gap:5px}
-  .credentials,.contacts,.cv-contacts {column-gap:12px}
+  .contacts .entry, .cv-contacts .entry {gap:5px}
+  .contacts,.cv-contacts {column-gap:12px}
   .contacts .entry .ic, .cv-contacts .entry .ic {width:15px;height:15px}
   .contacts .entry .outward {width:11px;height:11px;margin-left:-1px}
   .resume-heading {align-items:flex-start;flex-direction:row-reverse;margin-top:0}
   .cvhead a {font-size:13px}
   .cv .back {margin-bottom:15px}
   .cv .education-row {font-size:14px}
-  .education-row [data-field="period"] {font-size:13px}
+  .education-row {grid-template-columns:auto minmax(0,1fr)}
+  .education-period {grid-column:2;font-size:12px}
+  .education-degree {min-width:3.5em;padding:1px 6px}
 }
 @media print{
   .cvhead h1 {font-size:23pt}
-  .cvhead a, .cv-contacts,.cv .education-row,.education-row [data-field="period"] {font-size:10pt}
+  .cvhead a, .cv-contacts,.cv .education-row,.education-period {font-size:10pt}
+  .cv .education-list {gap:3pt}
+  .cv .education-row {grid-template-columns:auto minmax(0,1fr) auto}
+  .cv .education-degree {color:var(--deep);background:none;padding:0;text-align:left;min-width:2.6em;font-size:10pt}
+  .education-period {grid-column:auto}
+  #cv-education .education-row + .education-row {border:0;padding-top:0}
   .resume-heading {margin:0 0 6pt;align-items:center;flex-direction:row}
   .cv-contacts {margin-top:4pt}
   .cv h2 {font-size:14pt;padding:10pt 0 3pt;margin-bottom:5pt}
@@ -342,17 +365,12 @@ footer>a {overflow-wrap:anywhere;max-width:48%}
     <img class="portrait" data-photo alt="" hidden>
     <div class="identity-text">
       <h1 id="main-title"><span class="name" data-field="name"></span><span class="latin-name" lang="en" data-field="englishName"></span></h1>
-      <div class="credentials">
-        <div class="entry" data-if="school major degree">
-          <svg class="ic" aria-hidden="true"><use href="#edu"/></svg>
-          <span class="facts"><span data-field="school"></span><span data-field="major"></span><span data-field="degree"></span></span>
-        </div>
-        <div class="entry" data-if="city"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg><span data-field="city"></span></div>
-      </div>
+      <ul class="education-list credentials" aria-label="教育经历"></ul>
     </div>
   </div>
 <p class="lead">主要工作集中在<strong>大模型后训练</strong>，在显卡资源不富裕的情况下重点关注模型如何从错误中学习，也就是集中在Bad Case归因分析。<br>在金融问答中，我用可执行程序定位小模型出错的步骤。<br>在医学问答中，我研究如何减少回答长度对偏好训练的干扰。</p>
-<div class="contacts" data-if="email github phone wechat" role="group" aria-label="联系方式">
+<div class="contacts" data-if="email github phone wechat city" role="group" aria-label="联系方式">
+  <span class="entry" data-if="city"><svg class="ic" aria-hidden="true"><use href="#pin"/></svg><span data-field="city"></span></span>
   <span class="email-group" data-if="email">
     <a class="entry" data-email><svg class="ic" aria-hidden="true"><use href="#envelope"/></svg><span data-field="email"></span></a>
     <button type="button" class="copy-address" title="复制邮箱" aria-label="复制邮箱" hidden><svg class="ic" aria-hidden="true"><use href="#copy"/></svg></button>
@@ -517,12 +535,9 @@ footer>a {overflow-wrap:anywhere;max-width:48%}
 </div>
 <p>大模型后训练方向　·　强化学习、在线策略蒸馏与偏好对齐</p>
 <button class="btn primary" type="button" id="print"><svg class="ic" aria-hidden="true"><use href="#file"/></svg> 打印 / 保存为 PDF</button>
-<section data-if="school major degree period">
-  <h2>教育经历</h2>
-  <div class="education-row">
-    <span class="facts"><span data-field="school"></span><span data-field="major"></span><span data-field="degree"></span></span>
-    <span data-field="period"></span>
-  </div>
+<section id="cv-education" aria-labelledby="cv-education-title">
+  <h2 id="cv-education-title">教育经历</h2>
+  <ul class="education-list"></ul>
 </section>
 <h2><a href="#fin">金融推理与在线策略蒸馏</a></h2>
 <p><strong>领域微调与 GRPO</strong>　将 FinQA 的 6,237 条训练样本转为可执行程序生成任务。针对 Qwen3-8B 教师设计执行结果、操作数溯源和格式合法性奖励，动态过滤组内奖励零方差样本，验证集执行准确率达到 75.65%。</p>
@@ -542,7 +557,8 @@ footer>a {overflow-wrap:anywhere;max-width:48%}
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // 从页首 PROFILE 读取纯文本。可选项为空时连同图标一起隐藏。
-const person = Object.fromEntries(Object.entries(PROFILE).map(([k,v])=>[k,String(v??'').trim()]));
+const {education = [], ...profileFields} = PROFILE;
+const person = Object.fromEntries(Object.entries(profileFields).map(([k,v])=>[k,String(v??'').trim()]));
 person.name ||= person.nickname || person.englishName || '个人主页';
 person.email ||= '';
 person.phone ||= '';
@@ -557,6 +573,35 @@ for(const el of $$('[data-field]')){
 for(const el of $$('[data-if]')){
   el.hidden = !el.dataset.if.split(' ').some(key=>person[key]);
 }
+// 首页和简历共用教育经历。用 textContent 展示填写的内容。
+function renderEducation(list, showPeriod){
+  const add = (parent, className, value) => {
+    const node = document.createElement('span');
+    node.className = className;
+    node.textContent = value;
+    parent.append(node);
+    return node;
+  };
+  for(const item of education){
+    const degree = item.degree?.trim();
+    const school = item.school?.trim();
+    const major = item.major?.trim();
+    const period = showPeriod && item.period?.trim();
+    if(!school && !major && !period) continue;
+    const row = document.createElement('li');
+    row.className = 'education-row';
+    add(row, 'education-degree', degree || '学历');
+    const facts = add(row, 'education-facts', '');
+    if(school) add(facts, 'education-school', school);
+    if(major) add(facts, 'education-major', major);
+    if(period) add(row, 'education-period', period);
+    list.append(row);
+  }
+  list.hidden = !list.childElementCount;
+}
+renderEducation($('.credentials'), false);
+renderEducation($('#cv-education .education-list'), true);
+$('#cv-education').hidden = $('#cv-education .education-list').hidden;
 $('.brand').setAttribute('aria-label',person.nickname+' 首页');
 const description = $('meta[name="description"]');
 description.content=person.name+' · '+description.content;
